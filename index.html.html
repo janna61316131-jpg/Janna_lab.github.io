@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Формула запуска канала в Макс с нуля — Лаборатория Жанны Усыниной</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF9F7;
+    --bg-card: #FFFFFF;
+    --bg-dark: #1A1B1E;
+    --accent: #4F46E5;
+    --accent-light: #EEF2FF;
+    --text: #1A1B1E;
+    --text-secondary: #5F6368;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --green: #059669;
+    --green-light: #ECFDF5;
+    --amber: #D97706;
+    --amber-light: #FFFBEB;
+    --red: #DC2626;
+    --red-light: #FEF2F2;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hero {
+    background: var(--bg-dark);
+    color: #fff;
+    padding: 80px 24px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(79,70,229,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -40px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(5,150,105,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(79,70,229,0.2); border: 1px solid rgba(79,70,229,0.3);
+    border-radius: 100px; padding: 6px 16px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+    color: #A5B4FC; letter-spacing: 0.5px; margin-bottom: 28px;
+  }
+  .hero-badge::before { content: '🔬'; }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 42px); font-weight: 700;
+    line-height: 1.2; margin-bottom: 20px; letter-spacing: -0.5px;
+  }
+  .hero h1 span { color: #A5B4FC; }
+  .hero-subtitle { font-size: 18px; color: #D1D5DB; line-height: 1.6; max-width: 600px; }
+  .hero-meta { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 24px; font-size: 14px; color: #9CA3AF; }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; line-height: 1.3; }
+  h2 .num {
+    font-family: 'IBM Plex Mono', monospace; color: var(--accent);
+    font-size: 14px; font-weight: 500; display: block; margin-bottom: 8px; letter-spacing: 1px;
+  }
+  h3 { font-size: 20px; font-weight: 600; margin: 32px 0 12px; line-height: 1.35; }
+  p { margin-bottom: 16px; color: var(--text-secondary); }
+  .lead { font-size: 18px; color: var(--text); margin-bottom: 32px; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin: 20px 0;
+  }
+  .card-accent { border-left: 3px solid var(--accent); background: var(--accent-light); }
+  .card-green { border-left: 3px solid var(--green); background: var(--green-light); }
+  .card-amber { border-left: 3px solid var(--amber); background: var(--amber-light); }
+  .card-red { border-left: 3px solid var(--red); background: var(--red-light); }
+  .card-title { font-weight: 600; font-size: 15px; margin-bottom: 8px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .phase { position: relative; margin-bottom: 48px; }
+  .phase-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .phase-num {
+    width: 48px; height: 48px; background: var(--accent); color: #fff;
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 20px; flex-shrink: 0;
+  }
+  .phase-meta { flex: 1; }
+  .phase-title { font-weight: 700; font-size: 19px; color: var(--text); margin-bottom: 2px; }
+  .phase-time { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent); letter-spacing: 0.5px; }
+  .phase-body { padding-left: 64px; }
+  .phase-body p { font-size: 16px; }
+
+  .action-list { list-style: none; margin: 12px 0; }
+  .action-list li {
+    position: relative; padding: 12px 0 12px 28px;
+    border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 15px; line-height: 1.6;
+  }
+  .action-list li:last-child { border-bottom: none; }
+  .action-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  .action-list li strong { color: var(--text); }
+
+  .pitfall {
+    background: var(--red-light); border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 12px 0;
+    font-size: 14px; color: var(--text-secondary);
+  }
+  .pitfall strong { color: var(--red); }
+
+  .checklist { list-style: none; margin: 20px 0; }
+  .checklist li {
+    position: relative; padding: 10px 0 10px 32px;
+    border-bottom: 1px solid var(--border); color: var(--text-secondary); font-size: 16px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+
+  .formula-box {
+    background: var(--bg-dark); color: #fff; border-radius: 12px;
+    padding: 24px 28px; margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 1.8;
+  }
+  .formula-box .label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #A5B4FC; margin-bottom: 12px; font-weight: 500; }
+  .formula-box .eq { font-size: 18px; font-weight: 500; }
+  .formula-box .eq .var { color: #A5B4FC; }
+  .formula-box .eq .op { color: #6EE7B7; margin: 0 4px; }
+  .formula-box .eq .res { color: #FCD34D; }
+
+  .section-divider {
+    display: flex; align-items: center; gap: 16px; margin: 8px 0 32px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .cta-section { background: var(--bg-dark); color: #fff; padding: 56px 24px; text-align: center; }
+  .cta-section h2 { color: #fff; margin-bottom: 16px; }
+  .cta-section p { color: #D1D5DB; max-width: 520px; margin: 0 auto 28px; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #fff; text-decoration: none;
+    padding: 14px 32px; border-radius: 10px; font-weight: 600; font-size: 16px; transition: background 0.2s;
+  }
+  .cta-btn:hover { background: #4338CA; }
+  .cta-sub { margin-top: 16px; font-size: 13px; color: #9CA3AF; }
+
+  footer { padding: 32px 24px; text-align: center; font-size: 14px; color: var(--text-muted); border-top: 1px solid var(--border); }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 480px) {
+    .hero { padding: 56px 20px 48px; }
+    section { padding: 40px 0; }
+    h2 { font-size: 22px; }
+    .phase-body { padding-left: 0; margin-top: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">ЛАБОРАТОРИЯ ЖАННЫ УСЫНИНОЙ</div>
+    <h1><span>Формула запуска канала в Макс</span> с нуля</h1>
+    <p class="hero-subtitle">Как экспертам занять свою нишу на новой площадке — пока конкуренции почти нет. Стратегия + пошаговый план.</p>
+    <div class="hero-meta">
+      <span>📖 ~10 мин чтения</span>
+      <span>🔄 Март 2026</span>
+      <span>🎯 Стратегия + практика</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- PART 1 -->
+<section>
+  <div class="container">
+    <h2><span class="num">ЧАСТЬ 01</span>Почему нужно идти в Макс, как не хотелось бы</h2>
+    <div class="section-divider">стратегия</div>
+
+    <p>Каждые несколько лет появляется площадка, где рано зашедшие эксперты получают непропорционально много. Так было с Instagram в 2016-м, с Телеграмом в 2020-м. Сейчас это происходит с Максом.</p>
+
+    <p>Макс — не просто мессенджер. Его предустанавливают на все новые устройства в России, в него интегрируют Госуслуги, через него идут уведомления банков. Аудитория придёт сюда не по выбору, а по необходимости. Вопрос: найдут ли эти люди ваш канал — или канал конкурента.</p>
+
+    <div class="formula-box">
+      <div class="label">Формула преимущества первопроходца</div>
+      <div class="eq">
+        <span class="var">Растущая база пользователей</span>
+        <span class="op">÷</span>
+        <span class="var">Мало экспертного контента</span>
+        <span class="op">=</span>
+        <span class="res">Ваш контент занимает приоритетную позицию</span>
+      </div>
+    </div>
+
+    <h3>Три сценария для эксперта</h3>
+
+    <div class="card card-green">
+      <div class="card-title">🟢 Сценарий «Зашёл рано»</div>
+      <p>Создаёте канал сейчас, упаковываете, публикуете первые посты. Когда аудитория хлынет на площадку — вы уже готовы и заметны. Получаете подписчиков, которые пришли бы к конкуренту, если бы он был первым.</p>
+    </div>
+
+    <div class="card card-amber">
+      <div class="card-title">🟡 Сценарий «Жду, когда разберусь»</div>
+      <p>Через 3–6 месяцев ниши заполнятся. Первопроходцы уже соберут тысячи подписчиков. Вы придёте на площадку, где конкуренция начинает напоминать Телеграм. Технически не опоздали — стратегически преимущество упущено.</p>
+    </div>
+
+    <div class="card card-accent">
+      <div class="card-title">💡 Позиция Лаборатории</div>
+      <p>Макс — не замена Телеграму, а альтернативное решение для вашего читателя. Если вы в соц сети пришли делать деньги, то не нужно решать за потребителя, где вас читать. Дайте ему сделать этот выбор самостоятельно — либо вы просто потеряете часть аудитории, а с ней и денег.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section>
+  <div class="container">
+    <h2><span class="num">ЧАСТЬ 02</span>Условия входа: что подготовить до старта</h2>
+    <div class="section-divider">подготовка</div>
+
+    <p>Макс позволяет создать публичный канал (тот, который находят через поиск) только предпринимателям и блогерам с отметкой А+. Физлицам доступны лишь закрытые каналы по приглашению.</p>
+
+    <p>Подходит любой статус — ИП, ООО или ИП с режимом самозанятости. Если ничего из этого нет, открыть ИП через Госуслуги можно буквально за одно утро.</p>
+
+    <h3>Что для этого понадобится</h3>
+
+    <ul class="checklist">
+      <li>Предпринимательский статус: ИП, ООО или ИП-самозанятый</li>
+      <li>ИНН организации (12 цифр для ИП, 10 для ООО)</li>
+      <li>Рабочий аккаунт на Госуслугах с полным доступом</li>
+      <li>Номер телефона</li>
+    </ul>
+
+    <div class="card card-amber">
+      <div class="card-title">⚠️ Ловушка с номером телефона</div>
+      <p>Самая частая ситуация, где всё ломается. Регистрируетесь на бизнес-платформе с рабочего номера, а Макс установлен на личном. Или наоборот. Система требует полного совпадения номера на каждом этапе. Определитесь с номером заранее — и используйте только его.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PART 3 -->
+<section>
+  <div class="container">
+    <h2><span class="num">ЧАСТЬ 03</span>Четыре фазы запуска: от регистрации до канала</h2>
+    <div class="section-divider">практика</div>
+
+    <!-- PHASE 1 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">1</div>
+        <div class="phase-meta">
+          <div class="phase-title">Бизнес-аккаунт на платформе Макс</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <p>Начинаете на сайте business.max.ru — это отдельная платформа для предпринимателей, не путайте с мессенджером.</p>
+        <ul class="action-list">
+          <li>Открываете <strong>business.max.ru</strong>, авторизуетесь по номеру телефона</li>
+          <li>Получаете SMS-код, вводите его</li>
+          <li>Указываете <strong>ИНН</strong> — платформа найдёт организацию в реестре автоматически</li>
+          <li>Проверяете данные, подтверждаете создание аккаунта</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">2</div>
+        <div class="phase-meta">
+          <div class="phase-title">Подключение через МСП и Госуслуги</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <p>Система предложит связать аккаунт с порталом МСП.РФ (Мой бизнес). Без этого верификация невозможна.</p>
+        <ul class="action-list">
+          <li>Переходите на МСП.РФ по ссылке из интерфейса</li>
+          <li>Выбираете <strong>полный уровень доступа</strong></li>
+          <li>Авторизуетесь через <strong>Госуслуги</strong> — подтверждаете передачу данных</li>
+          <li>Ждёте загрузку (1–2 минуты), пропускаете дополнительные шаги</li>
+        </ul>
+        <div class="pitfall"><strong>Подводный камень:</strong> страница МСП иногда зависает при загрузке. Подождите 5 минут, затем обновите — данные обычно уже подгрузились, просто интерфейс не обновился.</div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">3</div>
+        <div class="phase-meta">
+          <div class="phase-title">Верификация — подтверждение личности</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <p>Платформа просит доказать, что вы — руководитель указанной организации.</p>
+        <ul class="action-list">
+          <li>На business.max.ru нажимаете <strong>«Подтвердить организацию»</strong></li>
+          <li>Выбираете способ: <strong>Госуслуги</strong> (проще всего), Alfa ID, СберБизнес ID или T-Business ID</li>
+          <li>Входите на Госуслуги <strong>под ролью руководителя</strong> ИП или ООО</li>
+          <li>Подтверждаете запрос — статус меняется на «Профиль подтверждён»</li>
+        </ul>
+        <div class="pitfall"><strong>Подводный камень:</strong> на Госуслугах при входе выбирайте строго «Руководитель». Роли «Сотрудник» и «Администратор» не подходят — верификация не пройдёт, придётся начинать сначала.</div>
+      </div>
+    </div>
+
+    <!-- PHASE 4 -->
+    <div class="phase">
+      <div class="phase-header">
+        <div class="phase-num">4</div>
+        <div class="phase-meta">
+          <div class="phase-title">Создание публичного канала</div>
+        </div>
+      </div>
+      <div class="phase-body">
+        <p>Финальный этап — частично на бизнес-платформе, частично в мессенджере Макс.</p>
+        <ul class="action-list">
+          <li>На business.max.ru: <strong>«Каналы» → «Создать»</strong> → выбираете тип канала</li>
+          <li>Система перенаправит в мессенджер, в <strong>бота для создания каналов</strong></li>
+          <li>В боте: <strong>«Начать» → «Поделиться номером» → отправить название канала</strong></li>
+          <li>Бот ответит «Канал создан» — переходите и начинайте оформление</li>
+        </ul>
+        <div class="pitfall"><strong>Подводный камень:</strong> если в боте нет кнопки «Начать» — зайдите в его профиль, остановите, вернитесь на business.max.ru и повторите переход. Название канала можно изменить позже.</div>
+      </div>
+    </div>
+
+    <div class="card card-green">
+      <div class="card-title">✓ Как убедиться, что канал публичный</div>
+      <p>Откройте ссылку на канал. Суффикс <strong>_biz</strong> в адресе = канал публичный, его видно в поиске, любой пользователь Макса может подписаться.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PART 4 -->
+<section>
+  <div class="container">
+    <h2><span class="num">ЧАСТЬ 04</span>Первые 7 дней канала: план действий</h2>
+    <div class="section-divider">запуск</div>
+
+    <p class="lead">Пустой канал — мёртвый канал. Никто не подписывается на «скоро тут будет контент». Вот минимум, который нужен в первую неделю.</p>
+
+    <h3>День 1 — упаковка</h3>
+    <p>Поставьте аватарку, напишите описание по формуле: <strong>«Я [эксперт] помогаю [кому] с [чем] и [как]. Здесь — [что получит подписчик]»</strong>.</p>
+
+    <h3>Дни 2–3 — стартовый контент</h3>
+    <ul class="action-list">
+      <li><strong>Пост-знакомство:</strong> кто вы, с чем работаете, почему завели канал здесь (конкретная ценность, не «Привет, я тут!»)</li>
+      <li><strong>2–3 экспертных поста</strong> — самые сильные публикации из Телеграма, переписанные для новой аудитории</li>
+    </ul>
+
+    <h3>Дни 4–7 — первые подписчики</h3>
+    <p>Расскажите о канале на других своих площадках — не просто «я теперь и в Максе», а с причиной перейти. Эксклюзивная рубрика, закулисье, ранний доступ — дайте повод подписаться.</p>
+  </div>
+</section>
+
+<!-- PART 5 -->
+<section>
+  <div class="container">
+    <h2><span class="num">ЧАСТЬ 05</span>Долгосрочная стратегия: вести канал без выгорания</h2>
+    <div class="section-divider">система</div>
+
+    <p>Главная ошибка — пытаться вести Макс как отдельный проект. Это путь к выгоранию. Вместо этого встройте его в существующий процесс.</p>
+
+    <h3>Минимальный ритм</h3>
+    <p>На старте, хотя бы два–три поста в неделю. Подписчик должен знать, что канал живой и контент будет.</p>
+
+    <div class="card card-green">
+      <div class="card-title">✓ Итого: что вы получаете</div>
+      <p>Публичный канал, не потеряете аудиторию → создадите удобство, дав альтернативу.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="cta-section">
+  <div class="container">
+    <h2>Больше формул — в Лаборатории</h2>
+    <p>Рабочие системы для экспертных блогов: контент, продвижение, продажи. Конкретные инструменты.</p>
+    <a href="https://t.me/+bKgIDfXbwFVlZmI6" class="cta-btn" target="_blank">
+      Подписаться на Лабораторию →
+    </a>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>© 2026 Лаборатория Жанны Усыниной · <a href="https://t.me/+bKgIDfXbwFVlZmI6" target="_blank">Телеграм-канал</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
